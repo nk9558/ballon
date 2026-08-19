@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Magic Balloon Popper 🎈</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:linear-gradient(
+    180deg,
+    #74d8ff 0%,
+    #c9f3ff 65%,
+    #8ed66d 100%
+  );
+}
+
+/* =========================
+   GAME
+========================= */
+
+#game{
+  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+/* Clouds */
+
+.cloud{
+  position:absolute;
+  background:white;
+  border-radius:50px;
+  opacity:.8;
+  filter:blur(.2px);
+}
+
+.cloud:before,
+.cloud:after{
+  content:"";
+  position:absolute;
+  background:white;
+  border-radius:50%;
+}
+
+.cloud:before{
+  width:55px;
+  height:55px;
+  left:20px;
+  top:-25px;
+}
+
+.cloud:after{
+  width:75px;
+  height:75px;
+  right:20px;
+  top:-38px;
+}
+
+.cloud1{
+  width:160px;
+  height:45px;
+  top:13%;
+  left:5%;
+}
+
+.cloud2{
+  width:180px;
+  height:48px;
+  top:25%;
+  right:4%;
+}
+
+/* =========================
+   TOP BAR
+========================= */
+
+.topbar{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:94%;
+  max-width:700px;
+  z-index:100;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.info{
+  background:rgba(255,255,255,.94);
+  border:3px solid white;
+  border-radius:18px;
+  padding:8px 14px;
+  min-width:90px;
+  text-align:center;
+  font-weight:800;
+  color:#55327b;
+  box-shadow:0 5px 12px rgba(0,0,0,.15);
+}
+
+.info small{
+  display:block;
+  font-size:11px;
+  color:#777;
+}
+
+#score{
+  color:#e95757;
+}
+
+#remaining{
+  color:#299b67;
+}
+
+/* =========================
+   TITLE
+========================= */
+
+.title{
+  position:absolute;
+  top:75px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:50;
+  background:#fff8df;
+  border:4px solid #f5bd3d;
+  border-radius:25px;
+  padding:9px 22px;
+  color:#633b85;
+  font-size:clamp(20px,5vw,32px);
+  font-weight:900;
+  white-space:nowrap;
+  box-shadow:0 7px 0 rgba(0,0,0,.12);
+}
+
+/* =========================
+   BALLOON AREA
+========================= */
+
+#balloonArea{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+
+/* =========================
+   BALLOON
+========================= */
+
+.balloon{
+  position:absolute;
+  width:65px;
+  height:82px;
+  border-radius:50% 50% 48% 48%;
+  cursor:pointer;
+  z-index:20;
+  transform:translate(-50%,0);
+  box-shadow:
+    inset -10px -12px 0 rgba(0,0,0,.08),
+    inset 10px 10px 0 rgba(255,255,255,.3),
+    0 6px 10px rgba(0,0,0,.15);
+
+  animation:floatSide 2s ease-in-out infinite;
+}
+
+.balloon:before{
+  content:"";
+  position:absolute;
+  width:12px;
+  height:12px;
+  background:inherit;
+  bottom:-5px;
+  left:50%;
+  transform:translateX(-50%) rotate(45deg);
+}
+
+.balloon:after{
+  content:"";
+  position:absolute;
+  width:3px;
+  height:70px;
+  background:#777;
+  left:50%;
+  top:79px;
+  transform:translateX(-50%);
+}
+
+.balloon-shine{
+  position:absolute;
+  width:12px;
+  height:22px;
+  background:rgba(255,255,255,.65);
+  border-radius:50%;
+  left:14px;
+  top:13px;
+  transform:rotate(25deg);
+}
+
+@keyframes floatSide{
+  0%,100%{
+    margin-left:-4px;
+  }
+  50%{
+    margin-left:4px;
+  }
+}
+
+/* Balloon colors */
+
+.red{
+  background:linear-gradient(135deg,#ff7474,#e8334e);
+}
+
+.blue{
+  background:linear-gradient(135deg,#6edaff,#2789e8);
+}
+
+.yellow{
+  background:linear-gradient(135deg,#ffe873,#f4b820);
+}
+
+.green{
+  background:linear-gradient(135deg,#7eea8c,#28a85a);
+}
+
+.purple{
+  background:linear-gradient(135deg,#c58cff,#7544ca);
+}
+
+.pink{
+  background:linear-gradient(135deg,#ff9bc5,#e94b91);
+}
+
+.orange{
+  background:linear-gradient(135deg,#ffc46d,#f07825);
+}
+
+/* =========================
+   MAGIC POPPER
+========================= */
+
+#popper{
+  position:absolute;
+  width:80px;
+  height:80px;
+  z-index:90;
+  pointer-events:none;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  font-size:58px;
+  filter:drop-shadow(0 5px 4px rgba(0,0,0,.2));
+  transform:translate(-50%,-50%);
+}
+
+#popper.show{
+  display:flex;
+  animation:popperHit .18s ease-out;
+}
+
+@keyframes popperHit{
+  0%{
+    transform:translate(-50%,-50%) scale(.5) rotate(-15deg);
+  }
+  100%{
+    transform:translate(-50%,-50%) scale(1) rotate(0);
+  }
+}
+
+/* =========================
+   POP EFFECT
+========================= */
+
+.pop-particle{
+  position:absolute;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:70;
+  animation:particle .55s ease-out forwards;
+}
+
+@keyframes particle{
+  0%{
+    transform:translate(0,0) scale(1);
+    opacity:1;
+  }
+  100%{
+    transform:
+      translate(
+        calc((var(--x)) * 1px),
+        calc((var(--y)) * 1px)
+      )
+      scale(.1);
+    opacity:0;
+  }
+}
+
+/* =========================
+   COMBO
+========================= */
+
+#combo{
+  position:absolute;
+  top:145px;
+  left:50%;
+  transform:translateX(-50%) scale(.7);
+  z-index:80;
+  font-size:30px;
+  font-weight:900;
+  color:#ff6a3d;
+  opacity:0;
+  pointer-events:none;
+}
+
+#combo.show{
+  animation:comboAnim .8s ease-out;
+}
+
+@keyframes comboAnim{
+  0%{
+    opacity:0;
+    transform:translateX(-50%) scale(.5);
+  }
+  30%{
+    opacity:1;
+    transform:translateX(-50%) scale(1.25);
+  }
+  100%{
+    opacity:0;
+    transform:translateX(-50%) scale(1);
+  }
+}
+
+/* =========================
+   START SCREEN
+========================= */
+
+#startScreen,
+#finishScreen{
+  position:absolute;
+  inset:0;
+  z-index:200;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(55,36,92,.55);
+  backdrop-filter:blur(5px);
+}
+
+.card{
+  width:min(90%,420px);
+  background:#fffdf3;
+  border:5px solid #ffd15a;
+  border-radius:30px;
+  padding:30px 22px;
+  text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+.card h1{
+  margin:0 0 10px;
+  font-size:34px;
+  color:#653c89;
+}
+
+.big-balloon{
+  font-size:80px;
+  animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+  0%,100%{
+    transform:translateY(0);
+  }
+  50%{
+    transform:translateY(-12px);
+  }
+}
+
+.card p{
+  font-size:17px;
+  font-weight:700;
+  color:#555;
+  line-height:1.5;
+}
+
+.start-btn{
+  border:none;
+  background:linear-gradient(135deg,#ff704f,#e83e68);
+  color:white;
+  font-size:22px;
+  font-weight:900;
+  padding:15px 35px;
+  border-radius:20px;
+  cursor:pointer;
+  box-shadow:0 7px 0 #a92f42;
+}
+
+.start-btn:active{
+  transform:translateY(5px);
+  box-shadow:0 2px 0 #a92f42;
+}
+
+/* =========================
+   FINISH
+========================= */
+
+#finishScreen{
+  display:none;
+}
+
+.final-score{
+  font-size:55px;
+  font-weight:900;
+  color:#e95757;
+  margin:10px;
+}
+
+/* =========================
+   GROUND
+========================= */
+
+.ground{
+  position:absolute;
+  bottom:-20px;
+  left:0;
+  width:100%;
+  height:100px;
+  background:#49a956;
+  border-radius:50% 50% 0 0;
+  z-index:5;
+}
+
+.flower{
+  position:absolute;
+  bottom:65px;
+  font-size:30px;
+  z-index:6;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:600px){
+
+  .topbar{
+    width:96%;
+    top:8px;
+  }
+
+  .info{
+    padding:6px 9px;
+    min-width:75px;
+    font-size:14px;
+  }
+
+  .info small{
+    font-size:9px;
+  }
+
+  .title{
+    top:67px;
+    font-size:21px;
+    padding:7px 16px;
+  }
+
+  .balloon{
+    width:58px;
+    height:73px;
+  }
+
+  .balloon:after{
+    top:70px;
+  }
+
+  #popper{
+    font-size:50px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <!-- Clouds -->
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+
+    <div class="info">
+      <small>⭐ SCORE</small>
+      <span id="score">0</span>
+    </div>
+
+    <div class="info">
+      <small>🎈 LEFT</small>
+      <span id="remaining">120</span>
+    </div>
+
+    <div class="info">
+      <small>🔥 COMBO</small>
+      <span id="comboCount">0</span>
+    </div>
+
+  </div>
+
+  <div class="title">
+    🎈 Magic Balloon Popper 🪄
+  </div>
+
+  <!-- Balloon area -->
+  <div id="balloonArea"></div>
+
+  <!-- Magic Popper -->
+  <div id="popper">🪄</div>
+
+  <!-- Combo -->
+  <div id="combo"></div>
+
+  <!-- Ground -->
+  <div class="ground"></div>
+
+  <div class="flower" style="left:10%;">🌻</div>
+  <div class="flower" style="left:25%;">🌷</div>
+  <div class="flower" style="right:25%;">🌼</div>
+  <div class="flower" style="right:10%;">🌻</div>
+
+  <!-- START -->
+  <div id="startScreen">
+
+    <div class="card">
+
+      <div class="big-balloon">🎈</div>
+
+      <h1>Magic Popper!</h1>
+
+      <p>
+        🎈 120 balloons pop karo!<br>
+        🪄 Magic Popper se balloon par tap karo.<br>
+        🎯 Ek time par 3–4 balloons aayenge.
+      </p>
+
+      <button class="start-btn" onclick="startGame()">
+        🚀 START GAME
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- FINISH -->
+  <div id="finishScreen">
+
+    <div class="card">
+
+      <div class="big-balloon">🏆</div>
+
+      <h1>Great Job! 🎉</h1>
+
+      <div class="final-score" id="finalScore">0</div>
+
+      <p>
+        Tumne 120 balloons ka game complete kar liya! 🎈
+      </p>
+
+      <button class="start-btn" onclick="restartGame()">
+        🔄 PLAY AGAIN
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   GAME SETTINGS
+===================================== */
+
+const TOTAL_BALLOONS = 120;
+
+let balloonsCreated = 0;
+let balloonsPopped = 0;
+let score = 0;
+let combo = 0;
+
+let gameRunning = false;
+
+let spawnTimer = null;
+
+
+/* =====================================
+   ELEMENTS
+===================================== */
+
+const game = document.getElementById("game");
+const balloonArea = document.getElementById("balloonArea");
+const popper = document.getElementById("popper");
+
+const scoreEl = document.getElementById("score");
+const remainingEl = document.getElementById("remaining");
+const comboEl = document.getElementById("comboCount");
+
+const startScreen = document.getElementById("startScreen");
+const finishScreen = document.getElementById("finishScreen");
+
+
+/* =====================================
+   COLORS
+===================================== */
+
+const balloonColors = [
+  "red",
+  "blue",
+  "yellow",
+  "green",
+  "purple",
+  "pink",
+  "orange"
+];
+
+
+/* =====================================
+   SOUND
+===================================== */
+
+let audioContext = null;
+
+function initAudio(){
+
+  if(!audioContext){
+
+    audioContext =
+      new (window.AudioContext ||
+           window.webkitAudioContext)();
+
+  }
+
+}
+
+function playPopSound(){
+
+  try{
+
+    initAudio();
+
+    const osc =
+      audioContext.createOscillator();
+
+    const gain =
+      audioContext.createGain();
+
+    osc.type = "sine";
+
+    osc.frequency.setValueAtTime(
+      650,
+      audioContext.currentTime
+    );
+
+    osc.frequency.exponentialRampToValueAtTime(
+      120,
+      audioContext.currentTime + .12
+    );
+
+    gain.gain.setValueAtTime(
+      .12,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioContext.currentTime + .12
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+
+    osc.stop(
+      audioContext.currentTime + .12
+    );
+
+  }catch(e){}
+
+}
+
+
+/* =====================================
+   START GAME
+===================================== */
+
+function startGame(){
+
+  initAudio();
+
+  startScreen.style.display = "none";
+
+  finishScreen.style.display = "none";
+
+  balloonsCreated = 0;
+  balloonsPopped = 0;
+
+  score = 0;
+  combo = 0;
+
+  gameRunning = true;
+
+  balloonArea.innerHTML = "";
+
+  updateUI();
+
+  startSpawning();
+
+}
+
+
+/* =====================================
+   RESTART
+===================================== */
+
+function restartGame(){
+
+  finishScreen.style.display = "none";
+
+  startGame();
+
+}
+
+
+/* =====================================
+   SPAWN SYSTEM
+===================================== */
+
+function startSpawning(){
+
+  clearInterval(spawnTimer);
+
+  /*
+    3–4 balloons continuously.
+    New balloons are generated every
+    short interval.
+  */
+
+  spawnBatch();
+
+  spawnTimer = setInterval(() => {
+
+    if(!gameRunning){
+      return;
+    }
+
+    spawnBatch();
+
+  }, 1200);
+
+}
+
+
+/* =====================================
+   SPAWN BATCH
+===================================== */
+
+function spawnBatch(){
+
+  if(balloonsCreated >= TOTAL_BALLOONS){
+
+    clearInterval(spawnTimer);
+
+    return;
+
+  }
+
+  /*
+    Randomly 3 or 4 balloons
+  */
+
+  let count =
+    Math.random() < .5 ? 3 : 4;
+
+  /*
+    Don't exceed 120
+  */
+
+  count = Math.min(
+    count,
+    TOTAL_BALLOONS - balloonsCreated
+  );
+
+  for(let i = 0; i < count; i++){
+
+    setTimeout(() => {
+
+      if(gameRunning){
+
+        createBalloon();
+
+      }
+
+    }, i * 180);
+
+  }
+
+}
+
+
+/* =====================================
+   CREATE BALLOON
+===================================== */
+
+function createBalloon(){
+
+  if(
+    balloonsCreated >= TOTAL_BALLOONS ||
+    !gameRunning
+  ){
+
+    return;
+
+  }
+
+  balloonsCreated++;
+
+  const balloon =
+    document.createElement("div");
+
+  balloon.className =
+    "balloon " +
+    balloonColors[
+      Math.floor(
+        Math.random() *
+        balloonColors.length
+      )
+    ];
+
+  const shine =
+    document.createElement("span");
+
+  shine.className = "balloon-shine";
+
+  balloon.appendChild(shine);
+
+
+  /*
+    Random horizontal position
+  */
+
+  const width =
+    window.innerWidth;
+
+  const margin = 45;
+
+  const x =
+    margin +
+    Math.random() *
+    (width - margin * 2);
+
+
+  /*
+    Start below screen
+  */
+
+  const startY =
+    window.innerHeight + 100;
+
+  balloon.style.left =
+    x + "px";
+
+  balloon.style.top =
+    startY + "px";
+
+
+  balloonArea.appendChild(balloon);
+
+
+  /*
+    Click / Touch
+  */
+
+  balloon.addEventListener(
+    "pointerdown",
+    function(e){
+
+      e.preventDefault();
+
+      popBalloon(
+        balloon,
+        e.clientX,
+        e.clientY
+      );
+
+    }
+  );
+
+
+  /*
+    Flight duration
+  */
+
+  const duration =
+    6500 +
+    Math.random() * 4500;
+
+
+  /*
+    Random target
+  */
+
+  const targetY =
+    -150;
+
+
+  /*
+    Animate with JS
+    so balloon can be removed
+    when it leaves screen.
+  */
+
+  const startTime =
+    performance.now();
+
+  const initialX = x;
+
+  const drift =
+    (Math.random() - .5) * 120;
+
+
+  function animate(now){
+
+    if(
+      !gameRunning ||
+      !balloon.isConnected
+    ){
+
+      return;
+
+    }
+
+    const elapsed =
+      now - startTime;
+
+    const progress =
+      elapsed / duration;
+
+    if(progress >= 1){
+
+      /*
+        Balloon missed.
+        Combo resets.
+      */
+
+      combo = 0;
+
+      updateUI();
+
+      balloon.remove();
+
+      return;
+
+    }
+
+
+    const y =
+      startY +
+      (targetY - startY) *
+      progress;
+
+    const currentX =
+      initialX +
+      Math.sin(progress * Math.PI * 2) *
+      drift;
+
+
+    balloon.style.top =
+      y + "px";
+
+    balloon.style.left =
+      currentX + "px";
+
+
+    requestAnimationFrame(animate);
+
+  }
+
+  requestAnimationFrame(animate);
+
+}
+
+
+/* =====================================
+   POP BALLOON
+===================================== */
+
+function popBalloon(
+  balloon,
+  x,
+  y
+){
+
+  if(
+    !gameRunning ||
+    balloon.dataset.popped === "1"
+  ){
+
+    return;
+
+  }
+
+  balloon.dataset.popped = "1";
+
+
+  /*
+    Remove balloon
+  */
+
+  balloon.remove();
+
+  balloonsPopped++;
+
+  /*
+    Combo
+  */
+
+  combo++;
+
+  /*
+    Score:
+    normal = 10
+    combo bonus
+  */
+
+  let points = 10;
+
+  if(combo >= 5){
+
+    points += 10;
+
+  }
+
+  if(combo >= 10){
+
+    points += 20;
+
+  }
+
+  score += points;
+
+
+  /*
+    Magic Popper animation
+  */
+
+  showPopper(x,y);
+
+
+  /*
+    Particles
+  */
+
+  createPopParticles(x,y);
+
+
+  /*
+    Sound
+  */
+
+  playPopSound();
+
+
+  /*
+    Combo message
+  */
+
+  if(combo >= 3){
+
+    showCombo(combo);
+
+  }
+
+
+  updateUI();
+
+
+  /*
+    Check finish
+  */
+
+  if(
+    balloonsPopped >= TOTAL_BALLOONS
+  ){
+
+    setTimeout(
+      finishGame,
+      500
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   POPPER
+===================================== */
+
+function showPopper(x,y){
+
+  popper.style.left =
+    x + "px";
+
+  popper.style.top =
+    y + "px";
+
+  popper.classList.remove("show");
+
+  /*
+    Force animation restart
+  */
+
+  void popper.offsetWidth;
+
+  popper.classList.add("show");
+
+}
+
+
+/* =====================================
+   PARTICLES
+===================================== */
+
+function createPopParticles(x,y){
+
+  const colors = [
+    "#ff5252",
+    "#ffd740",
+    "#40c4ff",
+    "#69f0ae",
+    "#e040fb",
+    "#ff80ab"
+  ];
+
+  for(
+    let i = 0;
+    i < 16;
+    i++
+  ){
+
+    const p =
+      document.createElement("div");
+
+    p.className =
+      "pop-particle";
+
+    p.style.left =
+      x + "px";
+
+    p.style.top =
+      y + "px";
+
+    p.style.background =
+      colors[
+        Math.floor(
+          Math.random() *
+          colors.length
+        )
+      ];
+
+
+    const angle =
+      Math.random() *
+      Math.PI * 2;
+
+    const distance =
+      35 +
+      Math.random() * 70;
+
+
+    p.style.setProperty(
+      "--x",
+      Math.cos(angle) * distance
+    );
+
+    p.style.setProperty(
+      "--y",
+      Math.sin(angle) * distance
+    );
+
+
+    document.body.appendChild(p);
+
+
+    setTimeout(
+      () => p.remove(),
+      600
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   COMBO
+===================================== */
+
+function showCombo(value){
+
+  const comboBox =
+    document.getElementById("combo");
+
+  comboBox.textContent =
+    "🔥 " + value + " COMBO!";
+
+  comboBox.classList.remove("show");
+
+  void comboBox.offsetWidth;
+
+  comboBox.classList.add("show");
+
+}
+
+
+/* =====================================
+   UI
+===================================== */
+
+function updateUI(){
+
+  scoreEl.textContent =
+    score;
+
+  comboEl.textContent =
+    combo;
+
+  remainingEl.textContent =
+    TOTAL_BALLOONS -
+    balloonsPopped;
+
+}
+
+
+/* =====================================
+   FINISH
+===================================== */
+
+function finishGame(){
+
+  gameRunning = false;
+
+  clearInterval(spawnTimer);
+
+  balloonArea.innerHTML = "";
+
+  document.getElementById(
+    "finalScore"
+  ).textContent =
+    score + " ⭐";
+
+  finishScreen.style.display =
+    "flex";
+
+}
+
+
+/* =====================================
+   KEYBOARD SUPPORT
+===================================== */
+
+document.addEventListener(
+  "keydown",
+  function(e){
+
+    if(e.key === "Escape"){
+
+      /*
+        Optional future pause
+      */
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   PREVENT PAGE SCROLL
+===================================== */
+
+document.addEventListener(
+  "touchmove",
+  function(e){
+
+    if(gameRunning){
+
+      e.preventDefault();
+
+    }
+
+  },
+  {passive:false}
+);
+
+</script>
+
+</body>
+</html>
